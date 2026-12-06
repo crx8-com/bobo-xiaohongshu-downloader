@@ -375,10 +375,7 @@ if (recommendBar) {
   });
 }
 $("#selectAll").addEventListener("change", (event) => document.querySelectorAll("[data-index]").forEach((box) => { box.checked = event.target.checked; }));
-$("#reviewLater").addEventListener("click", async () => {
-  await chrome.runtime.sendMessage({ type: "BOBO_MARK_REVIEW_LATER" });
-  $("#reviewToast").hidden = true;
-});
+$("#reviewLater").addEventListener("click", () => { $("#reviewToast").hidden = true; });
 $("#reviewNow").addEventListener("click", async () => {
   await chrome.runtime.sendMessage({ type: "BOBO_MARK_REVIEW_COMPLETED" });
   $("#reviewToast").hidden = true;

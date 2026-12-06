@@ -85,27 +85,15 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
       successfulDownloadSessions: state.successfulDownloadSessions,
       reviewPromptCompleted: state.reviewPromptCompleted,
       reviewPromptLastShownAt: state.reviewPromptLastShownAt,
-      reviewPromptRounds: state.reviewPromptRounds,
-      reviewPromptIgnored: state.reviewPromptIgnored
+      reviewPromptRounds: state.reviewPromptRounds
     }));
     return true;
   }
   if (message?.type === "BOBO_MARK_REVIEW_SHOWN") {
-    chrome.storage.local.get(reviewStorageDefaults()).then((state) => {
-      const ignored = Number(state.reviewPromptIgnored || 0) + 1;
-      const patch = ignored >= 5
-        ? { reviewPromptRounds: Number(state.reviewPromptRounds || 0) + 1, reviewPromptLastShownAt: Date.now(), reviewPromptIgnored: 0 }
-        : { reviewPromptIgnored: ignored };
-      return chrome.storage.local.set(patch);
-    }).then(() => sendResponse({ ok: true }));
-    return true;
-  }
-  if (message?.type === "BOBO_MARK_REVIEW_LATER") {
     chrome.storage.local.get(reviewStorageDefaults()).then((state) =>
       chrome.storage.local.set({
         reviewPromptRounds: Number(state.reviewPromptRounds || 0) + 1,
-        reviewPromptLastShownAt: Date.now(),
-        reviewPromptIgnored: 0
+        reviewPromptLastShownAt: Date.now()
       })
     ).then(() => sendResponse({ ok: true }));
     return true;
