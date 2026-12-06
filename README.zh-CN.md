@@ -13,7 +13,7 @@
 
 **[CRX8 (https://crx8.com)](https://crx8.com)** 官方开源项目 • 专为小红书创作者、自媒体运营与电商设计打造的高清素材下载利器。
 
-[🌐 访问 CRX8 官方插件站](https://crx8.com) • [🚀 Chrome 商店安装 (推荐)](https://chromewebstore.google.com/detail/hpdomiahmefpopmpgcihooocjolkggpl) • [⚡ Edge 商店安装](https://microsoftedge.microsoft.com/addons/detail/d345eb42-2d3a-465d-854b-b0e42f3185a4)
+[🌐 官网与使用教程 (TIHUB)](https://tihub.com/xhs-download) • [🛠 免费工具箱](https://tihub.com/tools) • [🧩 CRX8 插件站](https://crx8.com) • [🚀 Chrome 商店安装 (推荐)](https://chromewebstore.google.com/detail/hpdomiahmefpopmpgcihooocjolkggpl) • [⚡ Edge 商店安装](https://microsoftedge.microsoft.com/addons/detail/d345eb42-2d3a-465d-854b-b0e42f3185a4)
 
 </div>
 

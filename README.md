@@ -13,7 +13,7 @@
 
 **[CRX8 (https://crx8.com)](https://crx8.com)** Official Open Source Project • The ultimate one-click HD watermark-free image, Live Photo, and 1080P/4K video extractor & media organizer for Xiaohongshu (Little Red Book).
 
-[🌐 Visit CRX8 Hub](https://crx8.com) • [🚀 Install from Chrome Web Store (Recommended)](https://chromewebstore.google.com/detail/hpdomiahmefpopmpgcihooocjolkggpl) • [⚡ Install from Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/d345eb42-2d3a-465d-854b-b0e42f3185a4)
+[🌐 Official Site & Guides (TIHUB)](https://tihub.com/xhs-download) • [🧩 CRX8 Hub](https://crx8.com) • [🚀 Install from Chrome Web Store (Recommended)](https://chromewebstore.google.com/detail/hpdomiahmefpopmpgcihooocjolkggpl) • [⚡ Install from Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/d345eb42-2d3a-465d-854b-b0e42f3185a4)
 
 </div>
 
