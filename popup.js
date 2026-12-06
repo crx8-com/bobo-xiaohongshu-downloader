@@ -1,6 +1,6 @@
 const $ = (selector) => document.querySelector(selector);
 const STORE_URLS = {
-  chrome: "https://chromewebstore.google.com/detail/小红书自动养号与获客助手-波波获客/jidbkgheipnafopdgfodcdnpdnampedi",
+  chrome: "https://chromewebstore.google.com/detail/iokmpbpakmcjmmpjeefhhnjmbgcphhbh",
   edge: "https://microsoftedge.microsoft.com/addons/detail/jidbkgheipnafopdgfodcdnpdnampedi"
 };
 const REVIEW_COOLDOWN_MS = 3 * 24 * 60 * 60 * 1000;
@@ -163,6 +163,7 @@ function exportNote(format) {
 async function maybeShowReviewPrompt() {
   const state = await chrome.runtime.sendMessage({ type: "BOBO_GET_REVIEW_STATE" });
   if (!state || state.reviewPromptCompleted || Number(state.successfulDownloadSessions || 0) < 5) return;
+  if (Number(state.reviewPromptRounds || 0) >= 4) return;
   if (Date.now() - Number(state.reviewPromptLastShownAt || 0) < REVIEW_COOLDOWN_MS) return;
   const toast = $("#reviewToast");
   if (!toast) return;
@@ -374,7 +375,10 @@ if (recommendBar) {
   });
 }
 $("#selectAll").addEventListener("change", (event) => document.querySelectorAll("[data-index]").forEach((box) => { box.checked = event.target.checked; }));
-$("#reviewLater").addEventListener("click", () => { $("#reviewToast").hidden = true; });
+$("#reviewLater").addEventListener("click", async () => {
+  await chrome.runtime.sendMessage({ type: "BOBO_MARK_REVIEW_LATER" });
+  $("#reviewToast").hidden = true;
+});
 $("#reviewNow").addEventListener("click", async () => {
   await chrome.runtime.sendMessage({ type: "BOBO_MARK_REVIEW_COMPLETED" });
   $("#reviewToast").hidden = true;

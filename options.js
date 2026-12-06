@@ -13,7 +13,7 @@ const defaults = {
 };
 
 const STORE_URLS = {
-  chrome: "https://chromewebstore.google.com/detail/小红书自动养号与获客助手-波波获客/jidbkgheipnafopdgfodcdnpdnampedi",
+  chrome: "https://chromewebstore.google.com/detail/iokmpbpakmcjmmpjeefhhnjmbgcphhbh",
   edge: "https://microsoftedge.microsoft.com/addons/detail/jidbkgheipnafopdgfodcdnpdnampedi"
 };
 
