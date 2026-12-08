@@ -1,4 +1,4 @@
-# BoBo RedDown - Xiaohongshu (RED) Watermark-Free Downloader & Media Archiver
+# RedNote (Xiaohongshu) Watermark-Free Downloader - BoBo RedDown & Media Archiver
 
 <div align="center">
 
@@ -8,12 +8,12 @@
 
 [![CRX8 Ecosystem](https://img.shields.io/badge/Powered%20by-CRX8.com-2563eb?style=for-the-badge&logo=googlechrome&logoColor=white)](https://crx8.com)
 [![Chrome Web Store](https://img.shields.io/badge/Chrome%20Web%20Store-Install%20Extension-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/hpdomiahmefpopmpgcihooocjolkggpl)
-[![Microsoft Edge](https://img.shields.io/badge/Edge%20Add--ons-Install%20for%20Edge-0078d7?style=for-the-badge&logo=microsoftedge&logoColor=white)](https://microsoftedge.microsoft.com/addons/detail/d345eb42-2d3a-465d-854b-b0e42f3185a4)
+[![Microsoft Edge](https://img.shields.io/badge/Edge%20Add--ons-Install%20for%20Edge-0078d7?style=for-the-badge&logo=microsoftedge&logoColor=white)](https://microsoftedge.microsoft.com/addons/detail/alonahcfpcofhhkcodhhgfhiifdenlde)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
 
 **[CRX8 (https://crx8.com)](https://crx8.com)** Official Open Source Project • The ultimate one-click HD watermark-free image, Live Photo, and 1080P/4K video extractor & media organizer for Xiaohongshu (Little Red Book).
 
-[🌐 Official Site & Guides (TIHUB)](https://tihub.com/xhs-download) • [🧩 CRX8 Hub](https://crx8.com) • [🚀 Install from Chrome Web Store (Recommended)](https://chromewebstore.google.com/detail/hpdomiahmefpopmpgcihooocjolkggpl) • [⚡ Install from Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/d345eb42-2d3a-465d-854b-b0e42f3185a4)
+[🌐 Official Site & Guides (TIHUB)](https://tihub.com/xhs-download) • [🧩 CRX8 Hub](https://crx8.com) • [🚀 Install from Chrome Web Store (Recommended)](https://chromewebstore.google.com/detail/hpdomiahmefpopmpgcihooocjolkggpl) • [⚡ Install from Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/alonahcfpcofhhkcodhhgfhiifdenlde)
 
 </div>
 
@@ -61,7 +61,7 @@
 
 ### Method 1: Official Stores (Recommended)
 - [Chrome Web Store](https://chromewebstore.google.com/detail/hpdomiahmefpopmpgcihooocjolkggpl)
-- [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/d345eb42-2d3a-465d-854b-b0e42f3185a4)
+- [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/alonahcfpcofhhkcodhhgfhiifdenlde)
 
 ### Method 2: Developer Mode (Load Unpacked)
 1. Open `chrome://extensions/` or `edge://extensions/`.

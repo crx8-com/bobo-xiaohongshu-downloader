@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "RedNote (Xiaohongshu) Downloader - โหลดรูป วิดีโอ ไร้ลายน้ำ",
+    "description": "Extension display name"
+  },
+  "extDesc": {
+    "message": "ดาวน์โหลดรูปภาพ HD วิดีโอ 1080P และ Live Photo ไร้ลายน้ำจาก RedNote (Xiaohongshu) ในคลิกเดียว จัดโฟลเดอร์อัตโนมัติ ฟรี 100%",
+    "description": "Extension description"
+  }
+}

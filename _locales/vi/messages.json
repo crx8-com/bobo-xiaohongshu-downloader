@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "RedNote (Xiaohongshu) Downloader - Tải Ảnh, Video Không Logo",
+    "description": "Extension display name"
+  },
+  "extDesc": {
+    "message": "Tải ảnh gốc HD, video 1080P & Live Photo không watermark từ RedNote (Xiaohongshu) chỉ 1 click. Tự động phân loại thư mục cục bộ.",
+    "description": "Extension description"
+  }
+}

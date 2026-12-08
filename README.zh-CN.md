@@ -8,12 +8,12 @@
 
 [![CRX8 Ecosystem](https://img.shields.io/badge/Powered%20by-CRX8.com-2563eb?style=for-the-badge&logo=googlechrome&logoColor=white)](https://crx8.com)
 [![Chrome Web Store](https://img.shields.io/badge/Chrome%20Web%20Store-官方一键安装-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/hpdomiahmefpopmpgcihooocjolkggpl)
-[![Microsoft Edge](https://img.shields.io/badge/Edge%20Add--ons-微软商店安装-0078d7?style=for-the-badge&logo=microsoftedge&logoColor=white)](https://microsoftedge.microsoft.com/addons/detail/d345eb42-2d3a-465d-854b-b0e42f3185a4)
+[![Microsoft Edge](https://img.shields.io/badge/Edge%20Add--ons-微软商店安装-0078d7?style=for-the-badge&logo=microsoftedge&logoColor=white)](https://microsoftedge.microsoft.com/addons/detail/alonahcfpcofhhkcodhhgfhiifdenlde)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
 
 **[CRX8 (https://crx8.com)](https://crx8.com)** 官方开源项目 • 专为小红书创作者、自媒体运营与电商设计打造的高清素材下载利器。
 
-[🌐 官网与使用教程 (TIHUB)](https://tihub.com/xhs-download) • [🛠 免费工具箱](https://tihub.com/tools) • [🧩 CRX8 插件站](https://crx8.com) • [🚀 Chrome 商店安装 (推荐)](https://chromewebstore.google.com/detail/hpdomiahmefpopmpgcihooocjolkggpl) • [⚡ Edge 商店安装](https://microsoftedge.microsoft.com/addons/detail/d345eb42-2d3a-465d-854b-b0e42f3185a4)
+[🌐 官网与使用教程 (TIHUB)](https://tihub.com/xhs-download) • [🛠 免费工具箱](https://tihub.com/tools) • [🧩 CRX8 插件站](https://crx8.com) • [🚀 Chrome 商店安装 (推荐)](https://chromewebstore.google.com/detail/hpdomiahmefpopmpgcihooocjolkggpl) • [⚡ Edge 商店安装](https://microsoftedge.microsoft.com/addons/detail/alonahcfpcofhhkcodhhgfhiifdenlde)
 
 </div>
 
@@ -61,7 +61,7 @@
 ## 📦 商店发布状态
 
 - **Chrome Web Store**：[已上架 v0.4.1](https://chromewebstore.google.com/detail/hpdomiahmefpopmpgcihooocjolkggpl)
-- **Microsoft Edge 外接程序商店**：[已上架 / 审核中](https://microsoftedge.microsoft.com/addons/detail/d345eb42-2d3a-465d-854b-b0e42f3185a4)
+- **Microsoft Edge 外接程序商店**：[已上架 / 审核中](https://microsoftedge.microsoft.com/addons/detail/alonahcfpcofhhkcodhhgfhiifdenlde)
 - **360 扩展市场**：已提交审核（Manifest V3 规范）
 
 ---
@@ -69,7 +69,7 @@
 ## 🛠️ 安装与使用教程
 
 ### 方式一：官方商店安装（推荐，自动更新）
-1. 访问 [Chrome 应用商店地址](https://chromewebstore.google.com/detail/hpdomiahmefpopmpgcihooocjolkggpl) 或 [Edge 商店地址](https://microsoftedge.microsoft.com/addons/detail/d345eb42-2d3a-465d-854b-b0e42f3185a4)。
+1. 访问 [Chrome 应用商店地址](https://chromewebstore.google.com/detail/hpdomiahmefpopmpgcihooocjolkggpl) 或 [Edge 商店地址](https://microsoftedge.microsoft.com/addons/detail/alonahcfpcofhhkcodhhgfhiifdenlde)。
 2. 点击 **“添加到 Chrome”** 或 **“获取”** 即可完成安装。
 
 ### 方式二：开发者模式加载源码

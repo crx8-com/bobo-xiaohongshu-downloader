@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "RedNote (小紅書) ダウンローダー - 無透かし高画質画像・動画・Live Photo",
+    "description": "Extension display name"
+  },
+  "extDesc": {
+    "message": "RedNote（小紅書）の透かしなし高画質画像・1080P動画・Live Photoをワンクリックで一括保存。投稿者別フォルダ自動整理・完全ローカル処理。",
+    "description": "Extension description"
+  }
+}

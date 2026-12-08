@@ -382,7 +382,7 @@ $("#reviewNow").addEventListener("click", async () => {
   const isEdge = /\bEdg\//.test(navigator.userAgent);
   chrome.tabs.create({
     url: isEdge
-      ? "https://microsoftedge.microsoft.com/addons/detail/d345eb42-2d3a-465d-854b-b0e42f3185a4"
+      ? "https://microsoftedge.microsoft.com/addons/detail/alonahcfpcofhhkcodhhgfhiifdenlde"
       : "https://chromewebstore.google.com/detail/hpdomiahmefpopmpgcihooocjolkggpl/reviews"
   });
 });

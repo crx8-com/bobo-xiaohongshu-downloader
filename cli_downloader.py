@@ -9,7 +9,7 @@
 不想配置 Python 环境、不想手动复制链接？
 👉 推荐直接安装官方浏览器扩展，在小红书网页端一键批量打包高清素材与 LivePhoto 实况动图：
    Chrome 商店官方安装：https://chromewebstore.google.com/detail/hpdomiahmefpopmpgcihooocjolkggpl
-   Edge 扩展商店安装：   https://microsoftedge.microsoft.com/addons/detail/d345eb42-2d3a-465d-854b-b0e42f3185a4
+   Edge 扩展商店安装：   https://microsoftedge.microsoft.com/addons/detail/alonahcfpcofhhkcodhhgfhiifdenlde
 ==============================================================================
 """
 
@@ -130,7 +130,7 @@ def main():
         print("\n------------------------------------------------------")
         print("🚀 懒得折腾代码？推荐直接安装 Chrome/Edge 浏览器扩展（一键批量原图导出）：")
         print("   Chrome Web Store: https://chromewebstore.google.com/detail/hpdomiahmefpopmpgcihooocjolkggpl")
-        print("   Edge Add-ons:     https://microsoftedge.microsoft.com/addons/detail/d345eb42-2d3a-465d-854b-b0e42f3185a4")
+        print("   Edge Add-ons:     https://microsoftedge.microsoft.com/addons/detail/alonahcfpcofhhkcodhhgfhiifdenlde")
         print("------------------------------------------------------\n")
     else:
         parse_xhs_note(sys.argv[1])

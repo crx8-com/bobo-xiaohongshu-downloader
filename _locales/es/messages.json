@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "RedNote (Xiaohongshu) Downloader - Fotos y Videos Sin Marca",
+    "description": "Extension display name"
+  },
+  "extDesc": {
+    "message": "Descarga fotos HD, videos 1080P y Live Photos sin marca de agua de RedNote (Xiaohongshu) en 1 clic. 100% local y gratis.",
+    "description": "Extension description"
+  }
+}

@@ -1,10 +1,10 @@
 {
   "extName": {
-    "message": "波波小紅書下載助手－高清圖片、影片、LivePhoto 與批量歸檔",
+    "message": "小紅書無浮水印原圖影片實況圖批量下載 - 波波助手",
     "description": "擴充功能顯示名稱"
   },
   "extDesc": {
-    "message": "在目前開啟的小紅書筆記中下載可取得的高畫質圖片、影片與 LivePhoto，支援批量選取、標題作者命名及本機歸檔。",
+    "message": "一鍵提取小紅書(RedNote)無浮水印原圖、LivePhoto實況照片與1080P高清影片，自動按作者與標題建立資料夾分類歸檔，純本機免費無廣告！",
     "description": "擴充功能描述"
   }
 }

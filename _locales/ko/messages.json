@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "RedNote (샤오홍슈) 다운로더 - 워터마크 없는 고화질 사진·동영상·라이브포토",
+    "description": "Extension display name"
+  },
+  "extDesc": {
+    "message": "RedNote(샤오홍슈)의 워터마크 없는 원본 사진, 1080P 동영상, Live Photo를 원클릭 일괄 저장. 작성자별 폴더 자동 정리, 100% 로컬 처리.",
+    "description": "Extension description"
+  }
+}
