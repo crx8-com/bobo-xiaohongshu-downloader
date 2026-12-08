@@ -1,3 +1,37 @@
+const IS_ZH = /^zh\b/i.test((typeof chrome !== "undefined" && chrome.i18n?.getUILanguage?.()) || navigator.language || "zh");
+const t = (zh, en) => (IS_ZH ? zh : en);
+function applyPopupI18n() {
+  if (IS_ZH) return;
+  document.documentElement.lang = "en";
+  document.title = "RedNote (Xiaohongshu) Downloader";
+  const setText = (sel, val) => { const el = document.querySelector(sel); if (el) el.textContent = val; };
+  const setAttr = (sel, attr, val) => { const el = document.querySelector(sel); if (el) el.setAttribute(attr, val); };
+  setText(".brand h1", "RedNote Downloader");
+  setText("#status", "Scanning current page…");
+  setAttr("#copyDiagnostics", "title", "Copy diagnostic logs");
+  setAttr("#copyDiagnostics", "aria-label", "Copy diagnostic logs");
+  setAttr("#openSettings", "title", "Settings");
+  setAttr("#openSettings", "aria-label", "Settings");
+  const selectAllLabel = document.querySelector("#selectAll")?.parentElement;
+  if (selectAllLabel && selectAllLabel.lastChild?.nodeType === 3) selectAllLabel.lastChild.textContent = " Select all";
+  setText("#count", "0 items");
+  setText("#refresh", "Refresh");
+  setText("#downloadSelected", "Download");
+  setText('[data-note-action="title"]', "Copy Title");
+  setText('[data-note-action="description"]', "Copy Text");
+  setText('[data-note-action="tags"]', "Copy Tags");
+  setText('[data-note-action="txt"]', "Export TXT");
+  setText('[data-note-action="json"]', "Export JSON");
+  setText(".recommend-title", "BoBo XHS Growth");
+  setText(".recommend-desc", "Auto engagement & lead gen");
+  setText(".recommend-badge", "Get ↗");
+  setText(".review-toast-title", "🎉 Saved multiple posts with BoBo!");
+  const isEdge = /\bEdg\//.test(navigator.userAgent);
+  setText(".review-toast-copy", isEdge ? "Finding it useful? Leave a quick review on Edge Add-ons — thank you!" : "Finding it useful? Leave a quick review on the Chrome Web Store — thank you!");
+  setText("#reviewLater", "Later");
+  setText("#reviewNow", "Rate now");
+}
+
 const $ = (selector) => document.querySelector(selector);
 const STORE_URLS = {
   chrome: "https://chromewebstore.google.com/detail/iokmpbpakmcjmmpjeefhhnjmbgcphhbh",
@@ -78,7 +112,7 @@ async function reportLog(level, message, details = null) {
 }
 
 function metadata(item) {
-  const dimensions = item.width && item.height ? `${item.width}×${item.height}` : "尺寸未知";
+  const dimensions = item.width && item.height ? `${item.width}×${item.height}` : t("尺寸未知", "Unknown size");
   const bytes = formatBytes(item.bytes);
   const quality = item.quality || "";
   return [dimensions, bytes, quality].filter(Boolean).join(" · ");
@@ -86,10 +120,10 @@ function metadata(item) {
 
 function render() {
   const grid = $("#grid");
-  $("#count").textContent = `${resources.length} 个资源`;
+  $("#count").textContent = t(`${resources.length} 个资源`, `${resources.length} item${resources.length === 1 ? "" : "s"}`);
   grid.innerHTML = "";
   if (!resources.length) {
-    grid.innerHTML = '<div class="empty">没有发现已加载的图片或视频。<br>请先打开一篇小红书笔记并滚动到媒体加载完成。</div>';
+    grid.innerHTML = `<div class="empty">${t("没有发现已加载的图片或视频。<br>请先打开一篇小红书笔记并滚动到媒体加载完成。", "No loaded images or videos found.<br>Open a RedNote / Xiaohongshu post and wait for media to load.")}</div>`;
     return;
   }
   resources.forEach((item, index) => {
@@ -117,7 +151,7 @@ function render() {
         if (!card.querySelector(".preview-fallback")) {
           const fallback = document.createElement("div");
           fallback.className = "preview-fallback";
-          fallback.textContent = `${imageExt(item.url).toUpperCase()} 原图 · 浏览器不支持预览，可直接下载`;
+          fallback.textContent = `${imageExt(item.url).toUpperCase()} ${t("原图 · 浏览器不支持预览，可直接下载", "Original · Preview unavailable, ready to download")}`;
           card.prepend(fallback);
         }
       };
@@ -126,9 +160,9 @@ function render() {
     media.loading = "lazy";
     const meta = document.createElement("div");
     meta.className = "meta";
-    let label = isVideo ? "视频" : "图片";
+    let label = isVideo ? t("视频", "Video") : t("图片", "Photo");
     if (item.isLivePhoto) {
-      label = isVideo ? "实况动图 (MP4)" : `实况底图 (${imageExt(item.url).toUpperCase()})`;
+      label = isVideo ? t("实况动图 (MP4)", "Live Photo (MP4)") : `${t("实况底图", "Live Cover")} (${imageExt(item.url).toUpperCase()})`;
     }
     meta.innerHTML = `<label><input type="checkbox" data-index="${index}" checked> ${label} ${index + 1}<small>${metadata(item)}</small></label>`;
     card.append(meta);
@@ -147,7 +181,7 @@ async function copyNoteValue(key) {
   if (!value) return;
   await navigator.clipboard.writeText(value);
   const button = document.querySelector(`[data-note-action="${key}"]`);
-  if (button) { const old = button.textContent; button.textContent = "已复制"; setTimeout(() => { button.textContent = old; }, 1200); }
+  if (button) { const old = button.textContent; button.textContent = t("已复制", "Copied"); setTimeout(() => { button.textContent = old; }, 1200); }
 }
 
 function exportNote(format) {
@@ -172,11 +206,11 @@ async function maybeShowReviewPrompt() {
 }
 
 async function scan() {
-  $("#status").textContent = "正在扫描当前页面…";
+  $("#status").textContent = t("正在扫描当前页面…", "Scanning current page…");
   settings = await chrome.storage.local.get(settings);
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   if (!tab?.id || !tab.url?.includes("xiaohongshu.com")) {
-    $("#status").textContent = "请先打开小红书页面";
+    $("#status").textContent = t("请先打开小红书页面", "Please open a RedNote / Xiaohongshu page first");
     resources = [];
     await reportLog("warn", "扫描中止：未处于小红书域名页面", { url: tab?.url });
     render();
@@ -187,14 +221,14 @@ async function scan() {
     currentNote = response?.note || null;
     resources = (response?.resources || []).filter((item) => settings.includeLivePhoto || !item.isLivePhoto || item.type !== "video");
     const summary = `${resources.length} 项 (图片: ${resources.filter((r) => r.type === "image").length}, 视频/实况: ${resources.filter((r) => r.type === "video").length})`;
-    $("#status").textContent = `扫描完成 · ${resources.length} 个资源`;
+    $("#status").textContent = t(`扫描完成 · ${resources.length} 个资源`, `Ready · ${resources.length} item${resources.length === 1 ? "" : "s"} found`);
     await reportLog("info", `弹窗完成扫描: ${summary}`, {
       noteId: currentNote?.noteId,
       title: currentNote?.title?.slice(0, 40),
       hasLivePhoto: resources.some((r) => r.isLivePhoto)
     });
   } catch (err) {
-    $("#status").textContent = "页面尚未完成加载，请刷新后重试";
+    $("#status").textContent = t("页面尚未完成加载，请刷新后重试", "Page not ready yet. Please refresh and retry.");
     await reportLog("error", "向页面内容脚本请求资源失败", { error: err.message, url: tab.url });
     resources = [];
   }
@@ -249,14 +283,14 @@ async function convertImage(item) {
 async function downloadSelected() {
   const checkedBoxes = Array.from(document.querySelectorAll("[data-index]:checked"));
   if (!checkedBoxes.length) {
-    $("#status").textContent = "请至少勾选一个资源";
+    $("#status").textContent = t("请至少勾选一个资源", "Please select at least one item");
     return;
   }
   const downloadBtn = $("#downloadSelected");
   const oldText = downloadBtn.textContent;
   downloadBtn.disabled = true;
-  downloadBtn.textContent = `下载中 (${checkedBoxes.length})…`;
-  $("#status").textContent = `正在准备下载 ${checkedBoxes.length} 个资源…`;
+  downloadBtn.textContent = t(`下载中 (${checkedBoxes.length})…`, `Downloading (${checkedBoxes.length})…`);
+  $("#status").textContent = t(`正在准备下载 ${checkedBoxes.length} 个资源…`, `Preparing ${checkedBoxes.length} item(s)…`);
 
   const jobs = [];
   for (const box of checkedBoxes) {
@@ -292,13 +326,13 @@ async function downloadSelected() {
     const skipped = response.skipped ?? 0;
     await reportLog("info", `批量下载结果反馈: 成功创建 ${downloaded} 项, 跳过已存在 ${skipped} 项`, { downloaded, skipped });
     if (skipped > 0) {
-      $("#status").textContent = `下载完成：${downloaded} 个新文件，跳过 ${skipped} 个已下载`;
+      $("#status").textContent = t(`下载完成：${downloaded} 个新文件，跳过 ${skipped} 个已下载`, `Done: ${downloaded} saved, ${skipped} skipped`);
     } else {
-      $("#status").textContent = `已成功加入下载队列（共 ${downloaded} 项）`;
+      $("#status").textContent = t(`已成功加入下载队列（共 ${downloaded} 项）`, `Queued ${downloaded} download(s)`);
     }
   } else {
     await reportLog("error", `批量下载请求失败: ${response?.error || "未知原因"}`);
-    $("#status").textContent = "下载失败: " + (response?.error || "未知错误");
+    $("#status").textContent = t("下载失败: ", "Download failed: ") + (response?.error || t("未知错误", "Unknown error"));
   }
   downloadBtn.disabled = false;
   downloadBtn.textContent = oldText;
@@ -351,10 +385,10 @@ $("#copyDiagnostics")?.addEventListener("click", async () => {
     const text = formatDiagnosticReport(diag);
     await navigator.clipboard.writeText(text);
     const old = $("#status").textContent;
-    $("#status").textContent = "诊断日志已复制，可直接发送！";
+    $("#status").textContent = t("诊断日志已复制，可直接发送！", "Diagnostic logs copied!");
     setTimeout(() => { $("#status").textContent = old; }, 2500);
   } catch (err) {
-    $("#status").textContent = "复制失败: " + err.message;
+    $("#status").textContent = t("复制失败: ", "Copy failed: ") + err.message;
   }
 });
 
@@ -386,4 +420,5 @@ $("#reviewNow").addEventListener("click", async () => {
       : "https://chromewebstore.google.com/detail/hpdomiahmefpopmpgcihooocjolkggpl/reviews"
   });
 });
+applyPopupI18n();
 scan();
