@@ -1,4 +1,6 @@
 (function () {
+  const IS_ZH = /^zh\b/i.test((typeof chrome !== "undefined" && chrome.i18n?.getUILanguage?.()) || navigator.language || "zh");
+  const t = (zh, en) => (IS_ZH ? zh : en);
   const IMAGE_HOSTS = ["xhscdn.com", "xhscdn.net"];
   let noteData = null;
   let quickButton;
@@ -46,7 +48,7 @@
   function updateQuickButton() {
     if (!quickButton) return;
     quickButton.disabled = !noteData;
-    if (!quickButton.disabled) quickButton.textContent = "波波下载助手 · 下载本篇";
+    if (!quickButton.disabled) quickButton.textContent = t("波波下载助手 · 下载本篇", "BoBo · Save Post");
   }
 
   let quickButtonSettings = {
@@ -78,12 +80,78 @@
     }
   }
 
+  function imageExtFromUrl(url) {
+    try {
+      const cleanPath = new URL(url).pathname.split("!")[0];
+      const match = cleanPath.match(/\.(jpe?g|png|webp|gif|heic|heif)$/i);
+      return match ? match[1].toLowerCase() : "jpg";
+    } catch {
+      return String(url || "").split("!")[0].match(/\.(jpe?g|png|webp|gif|heic|heif)(?:\?|$)/i)?.[1]?.toLowerCase() || "jpg";
+    }
+  }
+
+  function formatQuickFilename(item, index, cfg, forceOriginal = false) {
+    let ext = "jpg";
+    if (item.type === "video") {
+      ext = "mp4";
+    } else if (cfg.imageFormat === "original" || forceOriginal) {
+      ext = imageExtFromUrl(item.url);
+      if (ext === "jpg" && item.isLivePhoto) ext = "heic";
+    } else {
+      ext = cfg.imageFormat;
+    }
+    const values = {
+      prefix: cfg.filenamePrefix || "xiaohongshu",
+      type: item.type === "video" ? "video" : "image",
+      index: String(index + 1).padStart(2, "0"),
+      title: cfg.includeTitle ? item.title || "note" : "",
+      author: cfg.includeAuthor ? item.author || "author" : "",
+      ext
+    };
+    const liveTag = item.isLivePhoto ? (item.type === "video" ? "_live" : "_cover") : "";
+    const raw = (cfg.filenameTemplate || "{prefix}_{index}").replace(/\{(prefix|type|index|title|author|ext)\}/g, (_, key) => values[key]);
+    return `${raw.replace(/[\\/:*?"<>|]/g, "_")}${liveTag}.${ext}`;
+  }
+
+  function selectQuickCandidates(item, cfg) {
+    if (item.type !== "video" || !item.qualityCandidates) return item.candidates || [item.url];
+    const preferred = item.qualityCandidates[cfg.videoQuality] || [];
+    return [...new Set([...preferred, ...(item.candidates || [])])];
+  }
+
+  async function convertQuickImage(item, cfg) {
+    if (item.type !== "image" || !cfg.imageFormat || cfg.imageFormat === "original") return null;
+    let webpUrl = item.previewUrl || item.url || "";
+    if (webpUrl && !webpUrl.includes("!")) webpUrl = `${webpUrl}!nd_dft_wlteh_webp_3`;
+    const sources = [...new Set([webpUrl, item.previewUrl, ...(item.candidates || []), item.url].filter(Boolean))];
+    for (const src of sources) {
+      try {
+        const res = await fetch(src);
+        const blob = await res.blob();
+        const bitmap = await createImageBitmap(blob);
+        const canvas = document.createElement("canvas");
+        canvas.width = bitmap.width;
+        canvas.height = bitmap.height;
+        canvas.getContext("2d").drawImage(bitmap, 0, 0);
+        const mime = cfg.imageFormat === "jpg" ? "image/jpeg" : `image/${cfg.imageFormat}`;
+        const output = await new Promise((resolve) => canvas.toBlob(resolve, mime, cfg.imageFormat === "jpg" ? 0.95 : undefined));
+        if (!output) continue;
+        return await new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.readAsDataURL(output);
+        });
+      } catch {}
+    }
+    return null;
+  }
+
   function createQuickButton() {
     if (quickButton || !/^\/(explore|discovery\/item)\//.test(location.pathname)) return;
     quickButton = document.createElement("button");
     quickButton.type = "button";
-    quickButton.textContent = "波波下载助手 · 等待笔记";
-    quickButton.setAttribute("aria-label", "波波小红书下载助手：下载当前笔记");
+    quickButton.textContent = t("波波下载助手 · 等待笔记", "BoBo · Waiting…");
+    quickButton.setAttribute("aria-label", t("波波小红书下载助手：下载当前笔记", "BoBo RedNote Downloader: Save current post"));
     Object.assign(quickButton.style, {
       position: "fixed", zIndex: "2147483647",
       border: "0", borderRadius: "999px", padding: "11px 16px",
@@ -93,16 +161,48 @@
       transition: "top .25s ease, bottom .25s ease, opacity .2s ease"
     });
     quickButton.addEventListener("click", async () => {
-      const resources = collect();
+      const cfg = await chrome.storage.local.get({
+        filenamePrefix: "xiaohongshu",
+        filenameTemplate: "{prefix}_{index}",
+        imageFormat: "original",
+        videoQuality: "original",
+        includeLivePhoto: true,
+        allowDuplicates: true,
+        includeTitle: false,
+        includeAuthor: false
+      });
+      const allResources = collect();
+      const resources = allResources.filter((item) => cfg.includeLivePhoto || !(item.isLivePhoto && item.type === "video"));
       if (!resources.length) {
-        quickButton.textContent = "请先等待媒体加载";
+        quickButton.textContent = t("请先等待媒体加载", "Wait for media to load");
         setTimeout(updateQuickButton, 1800);
         return;
       }
       quickButton.disabled = true;
-      quickButton.textContent = `波波下载助手 · 正在下载 ${resources.length} 项`;
-      const response = await chrome.runtime.sendMessage({ type: "BOBO_DOWNLOAD_NOTE", note: noteData, resources });
-      quickButton.textContent = response?.ok ? "波波下载助手 · 已加入下载" : "下载失败，请打开扩展面板";
+      quickButton.textContent = t(`波波下载助手 · 正在准备 ${resources.length} 项`, `BoBo · Preparing ${resources.length} item(s)…`);
+      const jobs = [];
+      for (let i = 0; i < resources.length; i++) {
+        const item = resources[i];
+        const converted = await convertQuickImage(item, cfg);
+        const candidates = selectQuickCandidates(item, cfg);
+        jobs.push({
+          url: converted || candidates[0],
+          candidates,
+          dataUrl: converted,
+          filename: formatQuickFilename(item, i, cfg, !converted),
+          type: item.type,
+          isLivePhoto: item.isLivePhoto
+        });
+      }
+      quickButton.textContent = t(`波波下载助手 · 正在下载 ${jobs.length} 项`, `BoBo · Saving ${jobs.length} item(s)…`);
+      const response = await chrome.runtime.sendMessage({
+        type: "BOBO_DOWNLOAD_BATCH",
+        jobs,
+        allowDuplicates: cfg.allowDuplicates
+      });
+      quickButton.textContent = response?.ok
+        ? t("波波下载助手 · 已加入下载", "BoBo · Added to downloads")
+        : t("下载失败，请打开扩展面板", "Failed, open extension popup");
       setTimeout(updateQuickButton, 2200);
     });
     document.documentElement.appendChild(quickButton);

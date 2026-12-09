@@ -141,8 +141,8 @@ document.querySelector("#save").addEventListener("click", async () => {
 
 document.querySelector("#reset").addEventListener("click", async () => {
   await chrome.storage.local.set(defaults);
-  await applyOptionsI18n();
-load();
+  applyOptionsI18n();
+  load();
   showStatus(t("已恢复默认设置", "Defaults restored"));
 });
 
@@ -155,4 +155,5 @@ if (storeBtn) {
   });
 }
 
+applyOptionsI18n();
 load();
