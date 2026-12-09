@@ -156,7 +156,7 @@
     return false;
   }
 
-  function collectImage(out, image, note) {
+  function collectImage(out, image, note, extra = {}) {
     if (!image || typeof image !== "object") return;
     const fileId = image.fileId || pathFromUrl(image.urlDefault);
     const traceId = extractTraceId(fileId || image.urlDefault);
@@ -193,8 +193,9 @@
         mediaId: `image:${traceId || fileId}`,
         type: "image",
         ...size,
-        quality: isLive ? "实况底图" : "原图候选",
+        quality: extra.quality || (isLive ? "实况底图" : "原图候选"),
         isLivePhoto: isLive,
+        isVideoCover: !!extra.isVideoCover,
         title: image.title || "",
         author: image.author || ""
       });
@@ -274,8 +275,34 @@
     if (!note) return;
 
     const media = [];
-    (note.imageList || []).forEach((image) => collectImage(media, image, note));
+    const hasVideoNote = !!note.video;
+    (note.imageList || []).forEach((image, idx) => {
+      const coverExtra = hasVideoNote && idx === 0 && !isImageLivePhoto(image)
+        ? { isVideoCover: true, quality: "视频封面" }
+        : {};
+      collectImage(media, image, note, coverExtra);
+    });
+    if (hasVideoNote && !media.some((m) => m.type === "image")) {
+      const videoCover = note.video?.image || note.video?.cover || note.cover;
+      if (videoCover) {
+        const coverObj = typeof videoCover === "string"
+          ? { urlDefault: videoCover }
+          : {
+              ...videoCover,
+              fileId: videoCover.fileId || videoCover.firstFrameFileid || videoCover.traceId || "",
+              urlDefault: videoCover.urlDefault || videoCover.url || videoCover.urlPre || ""
+            };
+        collectImage(media, coverObj, note, { isVideoCover: true, quality: "视频封面" });
+      }
+    }
     collectVideo(media, note.video);
+
+    const rawAvatar = note.user?.avatar || note.user?.images || note.user?.avatarUrl || note.user?.userSimpleInfo?.avatar || "";
+    const normalizedAvatar = typeof rawAvatar === "string" && /^https?:\/\//i.test(rawAvatar)
+      ? rawAvatar.replace(/^http:\/\//i, "https://")
+      : "";
+    const avatarClean = normalizedAvatar ? normalizedAvatar.split("!")[0] : "";
+    const avatarCandidates = unique([avatarClean, normalizedAvatar]).filter(Boolean);
 
     const firstImg = note.imageList?.[0];
     const debugInfo = {
@@ -292,6 +319,10 @@
         description: note.desc || note.description || note.content || "",
         tags: normalizeTags(note.tagList || note.tags || note.hashtagList),
         author: note.user?.nickname || note.user?.nickName || note.user?.userSimpleInfo?.nickname || "",
+        avatarUrl: avatarCandidates[0] || "",
+        avatarPreviewUrl: normalizedAvatar || avatarCandidates[0] || "",
+        avatarCandidates,
+        noteUrl: location.href,
         media,
         debugInfo
       }

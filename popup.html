@@ -21,19 +21,38 @@
     </div>
   </header>
   <div class="toolbar">
-    <label><input id="selectAll" type="checkbox"> 全选</label>
+    <label class="select-all-label"><input id="selectAll" type="checkbox" checked> 全选</label>
     <span id="count">0 个资源</span>
-    <button id="refresh" class="quiet-button">刷新资源</button>
+    <select id="quickFormat" class="format-select" title="图片保存格式" aria-label="图片保存格式">
+      <option value="jpg">JPG</option>
+      <option value="png">PNG</option>
+      <option value="original">原图</option>
+      <option value="webp">WebP</option>
+    </select>
+    <button id="refresh" class="quiet-button" title="刷新资源" aria-label="刷新资源">↻</button>
+    <button id="downloadZip" class="zip-button" title="单篇打包为 ZIP（含 Markdown 正文与媒体）">打包 ZIP</button>
     <button id="downloadSelected" class="primary">下载选中</button>
   </div>
   <section class="note-tools" aria-label="笔记内容工具">
     <button data-note-action="title">复制标题</button>
     <button data-note-action="description">复制正文</button>
     <button data-note-action="tags">复制标签</button>
+    <button data-note-action="md">导出 MD</button>
     <button data-note-action="txt">导出 TXT</button>
     <button data-note-action="json">导出 JSON</button>
+    <button id="downloadAvatar" data-note-action="avatar" hidden>博主头像</button>
   </section>
   <main id="grid"></main>
+  <details id="commentSection" class="comment-section" hidden>
+    <summary class="comment-summary">
+      <span id="commentSummaryText">💬 评论区图片 (<span id="commentCount">0</span>)</span>
+      <span id="commentHint" class="comment-hint">默认不勾选</span>
+    </summary>
+    <div class="comment-toolbar">
+      <label><input id="selectAllComments" type="checkbox"> <span id="selectAllCommentsText">全选评论图</span></label>
+    </div>
+    <div id="commentGrid" class="comment-grid"></div>
+  </details>
   <footer id="openRecommend" class="recommend-bar" role="button" tabindex="0" title="了解波波小红书获客助手">
     <img src="icons/huoke-icon128.png" alt="小红书获客助手">
     <span class="recommend-title">小红书获客助手</span>
@@ -49,6 +68,7 @@
       <button id="reviewNow" class="primary">去评价</button>
     </div>
   </aside>
+  <script src="mini-zip.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

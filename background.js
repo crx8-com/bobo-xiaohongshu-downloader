@@ -57,7 +57,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
         downloadFolder: allData.downloadFolder || "波波小红书下载",
         filenamePrefix: allData.filenamePrefix || "xiaohongshu",
         filenameTemplate: allData.filenameTemplate || "{prefix}_{index}",
-        imageFormat: allData.imageFormat || "original",
+        imageFormat: allData.imageFormat || "jpg",
         videoQuality: allData.videoQuality || "original",
         includeLivePhoto: allData.includeLivePhoto !== undefined ? !!allData.includeLivePhoto : true,
         allowDuplicates: allData.allowDuplicates !== undefined ? !!allData.allowDuplicates : true,

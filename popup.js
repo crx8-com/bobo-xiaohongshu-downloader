@@ -13,15 +13,25 @@ function applyPopupI18n() {
   setAttr("#openSettings", "title", "Settings");
   setAttr("#openSettings", "aria-label", "Settings");
   const selectAllLabel = document.querySelector("#selectAll")?.parentElement;
-  if (selectAllLabel && selectAllLabel.lastChild?.nodeType === 3) selectAllLabel.lastChild.textContent = " Select all";
+  if (selectAllLabel && selectAllLabel.lastChild?.nodeType === 3) selectAllLabel.lastChild.textContent = " All";
   setText("#count", "0 items");
-  setText("#refresh", "Refresh");
+  setAttr("#quickFormat", "title", "Image format");
+  setAttr("#quickFormat", "aria-label", "Image format");
+  setText('#quickFormat option[value="original"]', "Orig");
+  setAttr("#refresh", "title", "Refresh");
+  setAttr("#refresh", "aria-label", "Refresh");
+  setText("#downloadZip", "ZIP");
+  setAttr("#downloadZip", "title", "Save post as a single ZIP (note.md + selected media)");
   setText("#downloadSelected", "Download");
   setText('[data-note-action="title"]', "Copy Title");
   setText('[data-note-action="description"]', "Copy Text");
   setText('[data-note-action="tags"]', "Copy Tags");
+  setText('[data-note-action="md"]', "Export MD");
   setText('[data-note-action="txt"]', "Export TXT");
   setText('[data-note-action="json"]', "Export JSON");
+  setText("#downloadAvatar", "Avatar (JPG)");
+  setText("#commentHint", "Unchecked by default");
+  setText("#selectAllCommentsText", "Select all comment photos");
   setText(".recommend-title", "BoBo XHS Growth");
   setText(".recommend-desc", "Auto engagement & lead gen");
   setText(".recommend-badge", "Get ↗");
@@ -39,18 +49,24 @@ const STORE_URLS = {
 };
 const REVIEW_COOLDOWN_MS = 3 * 24 * 60 * 60 * 1000;
 let resources = [];
+let commentImages = [];
 let currentNote = null;
 let settings = {
   downloadFolder: "波波小红书下载",
   filenamePrefix: "xiaohongshu",
   filenameTemplate: "{prefix}_{index}",
-  imageFormat: "original",
+  imageFormat: "jpg",
   videoQuality: "original",
   includeLivePhoto: true,
   allowDuplicates: true,
   includeTitle: false,
   includeAuthor: false
 };
+
+function sanitizeName(value, fallback = "xiaohongshu") {
+  const cleaned = String(value || "").replace(/[\\/:*?"<>|\r\n]+/g, "_").replace(/\s+/g, " ").trim();
+  return cleaned ? cleaned.slice(0, 80) : fallback;
+}
 
 function imageExt(url) {
   try {
@@ -76,16 +92,18 @@ function filename(item, index, forceOriginal = false) {
     ext = settings.imageFormat;
   }
   const values = {
-    prefix: settings.filenamePrefix,
+    prefix: item.isCommentImage ? `${settings.filenamePrefix}_comment` : settings.filenamePrefix,
     type: item.type === "video" ? "video" : "image",
     index: String(index + 1).padStart(2, "0"),
     title: settings.includeTitle ? item.title || "note" : "",
     author: settings.includeAuthor ? item.author || "author" : "",
     ext
   };
-  const liveTag = item.isLivePhoto ? (item.type === "video" ? "_live" : "_cover") : "";
+  let tag = "";
+  if (item.isLivePhoto) tag = item.type === "video" ? "_live" : "_cover";
+  else if (item.isVideoCover) tag = "_cover";
   const raw = (settings.filenameTemplate || "{prefix}_{index}").replace(/\{(prefix|type|index|title|author|ext)\}/g, (_, key) => values[key]);
-  return `${raw.replace(/[\\/:*?"<>|]/g, "_")}${liveTag}.${ext}`;
+  return `${raw.replace(/[\\/:*?"<>|]/g, "_")}${tag}.${ext}`;
 }
 
 function formatBytes(bytes) {
@@ -118,56 +136,124 @@ function metadata(item) {
   return [dimensions, bytes, quality].filter(Boolean).join(" · ");
 }
 
+function createMediaCard(item, index, options = {}) {
+  const { isComment = false } = options;
+  const card = document.createElement("article");
+  card.className = "card";
+  const isVideo = item.type === "video";
+  const media = isVideo ? document.createElement("video") : document.createElement("img");
+  if (isVideo) {
+    media.src = item.url;
+    media.controls = true;
+    if (item.previewUrl) media.poster = item.previewUrl;
+    card.append(media);
+  } else {
+    let primaryUrl = item.previewUrl || item.url || "";
+    if (primaryUrl && !primaryUrl.includes("!")) {
+      primaryUrl = `${primaryUrl}!nd_dft_wlteh_webp_3`;
+    }
+    media.referrerPolicy = "no-referrer";
+    media.src = primaryUrl;
+    media.onerror = () => {
+      media.onerror = null;
+      media.remove();
+      reportLog("warn", "图片预览加载失败", { ext: imageExt(item.url), url: primaryUrl?.slice(0, 120) });
+      if (!card.querySelector(".preview-fallback")) {
+        const fallback = document.createElement("div");
+        fallback.className = "preview-fallback";
+        fallback.textContent = `${imageExt(item.url).toUpperCase()} ${t("原图 · 浏览器不支持预览，可直接下载", "Original · Preview unavailable, ready to download")}`;
+        card.prepend(fallback);
+      }
+    };
+    card.append(media);
+  }
+  media.loading = "lazy";
+  const meta = document.createElement("div");
+  meta.className = "meta";
+  let label = isVideo ? t("视频", "Video") : t("图片", "Photo");
+  if (isComment) {
+    label = t("评论图", "Comment");
+  } else if (item.isVideoCover) {
+    label = t("视频封面", "Video Cover");
+  } else if (item.isLivePhoto) {
+    label = isVideo ? t("实况动图 (MP4)", "Live Photo (MP4)") : `${t("实况底图", "Live Cover")} (${imageExt(item.url).toUpperCase()})`;
+  }
+  const attr = isComment ? `data-comment-index="${index}"` : `data-index="${index}" checked`;
+  meta.innerHTML = `<label><input type="checkbox" ${attr}> ${label} ${index + 1}<small>${metadata(item)}</small></label>`;
+  card.append(meta);
+  return card;
+}
+
 function render() {
   const grid = $("#grid");
   $("#count").textContent = t(`${resources.length} 个资源`, `${resources.length} item${resources.length === 1 ? "" : "s"}`);
+  const formatSelect = $("#quickFormat");
+  if (formatSelect) formatSelect.value = settings.imageFormat || "jpg";
+  const avatarBtn = $("#downloadAvatar");
+  if (avatarBtn) avatarBtn.hidden = !currentNote?.avatarUrl;
+
   grid.innerHTML = "";
   if (!resources.length) {
     grid.innerHTML = `<div class="empty">${t("没有发现已加载的图片或视频。<br>请先打开一篇小红书笔记并滚动到媒体加载完成。", "No loaded images or videos found.<br>Open a RedNote / Xiaohongshu post and wait for media to load.")}</div>`;
-    return;
+  } else {
+    resources.forEach((item, index) => {
+      grid.append(createMediaCard(item, index, { isComment: false }));
+    });
   }
-  resources.forEach((item, index) => {
-    const card = document.createElement("article");
-    card.className = "card";
-    const isVideo = item.type === "video";
-    const media = isVideo ? document.createElement("video") : document.createElement("img");
-    if (isVideo) {
-      media.src = item.url;
-      media.controls = true;
-      if (item.previewUrl) media.poster = item.previewUrl;
-      card.append(media);
-    } else {
-      // 官方 WebP 展示图（带 !nd_dft_wlteh_webp_3）浏览器 100% 秒开渲染，彻底避免 403 和 HEIC 解码失败
-      let primaryUrl = item.previewUrl || item.url || "";
-      if (primaryUrl && !primaryUrl.includes("!")) {
-        primaryUrl = `${primaryUrl}!nd_dft_wlteh_webp_3`;
+
+  const commentSection = $("#commentSection");
+  const commentGrid = $("#commentGrid");
+  const commentSummaryText = $("#commentSummaryText");
+  const selectAllComments = $("#selectAllComments");
+  if (commentSection && commentGrid) {
+    commentGrid.innerHTML = "";
+    if (selectAllComments) selectAllComments.checked = false;
+    if (commentImages.length) {
+      commentSection.hidden = false;
+      commentSection.open = false;
+      if (commentSummaryText) {
+        commentSummaryText.innerHTML = IS_ZH
+          ? `💬 评论区图片 (<span id="commentCount">${commentImages.length}</span>)`
+          : `💬 Comment Photos (<span id="commentCount">${commentImages.length}</span>)`;
       }
-      media.referrerPolicy = "no-referrer";
-      media.src = primaryUrl;
-      media.onerror = () => {
-        media.onerror = null;
-        media.remove();
-        reportLog("warn", "图片预览加载失败", { ext: imageExt(item.url), url: primaryUrl?.slice(0, 120) });
-        if (!card.querySelector(".preview-fallback")) {
-          const fallback = document.createElement("div");
-          fallback.className = "preview-fallback";
-          fallback.textContent = `${imageExt(item.url).toUpperCase()} ${t("原图 · 浏览器不支持预览，可直接下载", "Original · Preview unavailable, ready to download")}`;
-          card.prepend(fallback);
-        }
-      };
-      card.append(media);
+      commentImages.forEach((item, index) => {
+        commentGrid.append(createMediaCard(item, index, { isComment: true }));
+      });
+    } else {
+      commentSection.hidden = true;
     }
-    media.loading = "lazy";
-    const meta = document.createElement("div");
-    meta.className = "meta";
-    let label = isVideo ? t("视频", "Video") : t("图片", "Photo");
-    if (item.isLivePhoto) {
-      label = isVideo ? t("实况动图 (MP4)", "Live Photo (MP4)") : `${t("实况底图", "Live Cover")} (${imageExt(item.url).toUpperCase()})`;
+  }
+}
+
+function buildNoteMarkdown(savedFiles = []) {
+  const payload = {
+    title: currentNote?.title || t("小红书笔记", "RedNote Post"),
+    author: currentNote?.author || "",
+    noteUrl: currentNote?.noteUrl || "",
+    tags: currentNote?.tags || [],
+    description: currentNote?.description || ""
+  };
+  const lines = [`# ${payload.title}`, ""];
+  if (payload.author) lines.push(`- **${t("作者", "Author")}**: ${payload.author}`);
+  if (payload.noteUrl) lines.push(`- **${t("链接", "Source")}**: ${payload.noteUrl}`);
+  if (payload.tags.length) lines.push(`- **${t("标签", "Tags")}**: ${payload.tags.map((tag) => `#${tag}`).join(" ")}`);
+  lines.push(`- **${t("导出时间", "Exported")}**: ${new Date().toISOString()}`);
+  lines.push("");
+  if (payload.description) {
+    lines.push(payload.description, "");
+  }
+  if (savedFiles.length) {
+    lines.push(`## ${t("媒体文件", "Media Files")}`, "");
+    for (const f of savedFiles) {
+      if (/\.(mp4|mov)$/i.test(f)) {
+        lines.push(`- [${f}](./${f})`);
+      } else {
+        lines.push(`![${f}](./${f})`);
+      }
     }
-    meta.innerHTML = `<label><input type="checkbox" data-index="${index}" checked> ${label} ${index + 1}<small>${metadata(item)}</small></label>`;
-    card.append(meta);
-    grid.append(card);
-  });
+    lines.push("");
+  }
+  return lines.join("\n");
 }
 
 function noteValue(key) {
@@ -186,12 +272,59 @@ async function copyNoteValue(key) {
 
 function exportNote(format) {
   if (!currentNote) return;
-  const payload = { title: currentNote.title || "", description: currentNote.description || "", tags: currentNote.tags || [], author: currentNote.author || "", noteId: currentNote.noteId || "", exportedAt: new Date().toISOString() };
-  const body = format === "json" ? JSON.stringify(payload, null, 2) : `标题：${payload.title}\n作者：${payload.author}\n标签：${payload.tags.map((tag) => `#${tag}`).join(" ")}\n\n${payload.description}\n`;
-  const blob = new Blob([body], { type: format === "json" ? "application/json;charset=utf-8" : "text/plain;charset=utf-8" });
+  const payload = { title: currentNote.title || "", description: currentNote.description || "", tags: currentNote.tags || [], author: currentNote.author || "", noteId: currentNote.noteId || "", noteUrl: currentNote.noteUrl || "", exportedAt: new Date().toISOString() };
+  let body = "";
+  let mime = "text/plain;charset=utf-8";
+  let ext = "txt";
+  if (format === "json") {
+    body = JSON.stringify(payload, null, 2);
+    mime = "application/json;charset=utf-8";
+    ext = "json";
+  } else if (format === "md") {
+    body = buildNoteMarkdown([]);
+    mime = "text/markdown;charset=utf-8";
+    ext = "md";
+  } else {
+    body = `标题：${payload.title}\n作者：${payload.author}\n标签：${payload.tags.map((tag) => `#${tag}`).join(" ")}\n\n${payload.description}\n`;
+  }
+  const blob = new Blob([body], { type: mime });
   const url = URL.createObjectURL(blob);
-  const link = document.createElement("a"); link.href = url; link.download = `${(payload.title || "小红书笔记").replace(/[\\/:*?"<>|]/g, "_")}.${format === "json" ? "json" : "txt"}`; link.click();
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `${sanitizeName(payload.title, "rednote_post")}.${ext}`;
+  link.click();
   URL.revokeObjectURL(url);
+}
+
+async function downloadAuthorAvatar() {
+  if (!currentNote?.avatarUrl) return;
+  const btn = $("#downloadAvatar");
+  const old = btn?.textContent || "";
+  if (btn) { btn.disabled = true; btn.textContent = t("保存中…", "Saving…"); }
+  try {
+    const fakeItem = {
+      type: "image",
+      url: currentNote.avatarUrl,
+      previewUrl: currentNote.avatarPreviewUrl || currentNote.avatarUrl,
+      candidates: currentNote.avatarCandidates || [currentNote.avatarUrl]
+    };
+    const blob = await convertImageBlob(fakeItem, "jpg");
+    const dataUrl = blob ? await blobToDataUrl(blob) : null;
+    const authorName = sanitizeName(currentNote.author, "author");
+    const outName = `${authorName}_avatar.${blob ? "jpg" : imageExt(currentNote.avatarUrl)}`;
+    const response = await chrome.runtime.sendMessage({
+      type: "BOBO_DOWNLOAD_BATCH",
+      jobs: [{ url: dataUrl || fakeItem.url, candidates: fakeItem.candidates, dataUrl, filename: outName, type: "image" }],
+      allowDuplicates: true
+    });
+    $("#status").textContent = response?.ok
+      ? t(`已保存博主头像：${outName}`, `Saved avatar: ${outName}`)
+      : t("头像保存失败", "Failed to save avatar");
+  } catch (err) {
+    $("#status").textContent = t("头像保存失败: ", "Avatar error: ") + err.message;
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = old; }
+  }
 }
 
 async function maybeShowReviewPrompt() {
@@ -212,6 +345,8 @@ async function scan() {
   if (!tab?.id || !tab.url?.includes("xiaohongshu.com")) {
     $("#status").textContent = t("请先打开小红书页面", "Please open a RedNote / Xiaohongshu page first");
     resources = [];
+    commentImages = [];
+    currentNote = null;
     await reportLog("warn", "扫描中止：未处于小红书域名页面", { url: tab?.url });
     render();
     return;
@@ -220,17 +355,22 @@ async function scan() {
     const response = await chrome.tabs.sendMessage(tab.id, { type: "BOBO_COLLECT" });
     currentNote = response?.note || null;
     resources = (response?.resources || []).filter((item) => settings.includeLivePhoto || !item.isLivePhoto || item.type !== "video");
-    const summary = `${resources.length} 项 (图片: ${resources.filter((r) => r.type === "image").length}, 视频/实况: ${resources.filter((r) => r.type === "video").length})`;
-    $("#status").textContent = t(`扫描完成 · ${resources.length} 个资源`, `Ready · ${resources.length} item${resources.length === 1 ? "" : "s"} found`);
+    commentImages = response?.commentImages || [];
+    const summary = `${resources.length} 项主资源, ${commentImages.length} 张评论图`;
+    $("#status").textContent = commentImages.length
+      ? t(`扫描完成 · ${resources.length} 个资源 + ${commentImages.length} 评论图`, `Ready · ${resources.length} items + ${commentImages.length} comment photos`)
+      : t(`扫描完成 · ${resources.length} 个资源`, `Ready · ${resources.length} item${resources.length === 1 ? "" : "s"} found`);
     await reportLog("info", `弹窗完成扫描: ${summary}`, {
       noteId: currentNote?.noteId,
       title: currentNote?.title?.slice(0, 40),
-      hasLivePhoto: resources.some((r) => r.isLivePhoto)
+      hasLivePhoto: resources.some((r) => r.isLivePhoto),
+      hasAvatar: !!currentNote?.avatarUrl
     });
   } catch (err) {
     $("#status").textContent = t("页面尚未完成加载，请刷新后重试", "Page not ready yet. Please refresh and retry.");
     await reportLog("error", "向页面内容脚本请求资源失败", { error: err.message, url: tab.url });
     resources = [];
+    commentImages = [];
   }
   render();
   maybeShowReviewPrompt();
@@ -239,6 +379,7 @@ async function scan() {
 document.querySelectorAll("[data-note-action]").forEach((button) => button.addEventListener("click", () => {
   const action = button.dataset.noteAction;
   if (["title", "description", "tags"].includes(action)) copyNoteValue(action);
+  else if (action === "avatar") downloadAuthorAvatar();
   else exportNote(action);
 }));
 
@@ -248,55 +389,91 @@ function selectedCandidates(item) {
   return [...new Set([...preferred, ...(item.candidates || [])])];
 }
 
-async function convertImage(item) {
-  if (item.type !== "image" || settings.imageFormat === "original") return null;
-  // Chrome 无法解码 HEIC/HEIF 原图，转换格式时优先使用带 !nd_dft_wlteh_webp_3 转码的 WebP 流
+function blobToDataUrl(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error || new Error("FileReader failed"));
+    reader.readAsDataURL(blob);
+  });
+}
+
+async function convertImageBlob(item, targetFormat = settings.imageFormat) {
+  if (item.type !== "image" || !targetFormat || targetFormat === "original") return null;
   let webpUrl = item.previewUrl || item.url || "";
-  if (webpUrl && !webpUrl.includes("!")) {
+  if (webpUrl && !webpUrl.includes("!") && /xhscdn\.(com|net)/i.test(webpUrl)) {
     webpUrl = `${webpUrl}!nd_dft_wlteh_webp_3`;
   }
   const sources = [...new Set([webpUrl, item.previewUrl, ...(item.candidates || []), item.url].filter(Boolean))];
   for (const src of sources) {
     try {
       const response = await fetch(src);
+      if (!response.ok) continue;
       const blob = await response.blob();
       const bitmap = await createImageBitmap(blob);
       const canvas = document.createElement("canvas");
       canvas.width = bitmap.width;
       canvas.height = bitmap.height;
       canvas.getContext("2d").drawImage(bitmap, 0, 0);
-      const mime = settings.imageFormat === "jpg" ? "image/jpeg" : `image/${settings.imageFormat}`;
-      const output = await new Promise((resolve) => canvas.toBlob(resolve, mime, settings.imageFormat === "jpg" ? 0.95 : undefined));
-      if (!output) continue;
-      return await new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.readAsDataURL(output);
-      });
-    } catch {
-      // 当前候选解码失败时继续尝试下一个候选
-    }
+      const mime = targetFormat === "jpg" ? "image/jpeg" : `image/${targetFormat}`;
+      const output = await new Promise((resolve) => canvas.toBlob(resolve, mime, targetFormat === "jpg" ? 0.95 : undefined));
+      if (output) return output;
+    } catch {}
   }
   return null;
 }
 
+async function convertImage(item) {
+  const blob = await convertImageBlob(item, settings.imageFormat);
+  return blob ? await blobToDataUrl(blob) : null;
+}
+
+async function fetchBinaryWithFallback(item) {
+  const convertedBlob = await convertImageBlob(item, settings.imageFormat);
+  if (convertedBlob) {
+    return { bytes: new Uint8Array(await convertedBlob.arrayBuffer()), converted: true };
+  }
+  const sources = selectedCandidates(item);
+  for (const src of sources) {
+    try {
+      const res = await fetch(src);
+      if (!res.ok) continue;
+      const buf = await res.arrayBuffer();
+      if (buf.byteLength > 0) {
+        return { bytes: new Uint8Array(buf), converted: false };
+      }
+    } catch {}
+  }
+  return null;
+}
+
+function getCheckedItems() {
+  const selected = [];
+  document.querySelectorAll("[data-index]:checked").forEach((box) => {
+    const idx = Number(box.dataset.index);
+    if (resources[idx]) selected.push({ item: resources[idx], index: idx });
+  });
+  document.querySelectorAll("[data-comment-index]:checked").forEach((box) => {
+    const idx = Number(box.dataset.commentIndex);
+    if (commentImages[idx]) selected.push({ item: commentImages[idx], index: idx });
+  });
+  return selected;
+}
+
 async function downloadSelected() {
-  const checkedBoxes = Array.from(document.querySelectorAll("[data-index]:checked"));
-  if (!checkedBoxes.length) {
+  const selected = getCheckedItems();
+  if (!selected.length) {
     $("#status").textContent = t("请至少勾选一个资源", "Please select at least one item");
     return;
   }
   const downloadBtn = $("#downloadSelected");
   const oldText = downloadBtn.textContent;
   downloadBtn.disabled = true;
-  downloadBtn.textContent = t(`下载中 (${checkedBoxes.length})…`, `Downloading (${checkedBoxes.length})…`);
-  $("#status").textContent = t(`正在准备下载 ${checkedBoxes.length} 个资源…`, `Preparing ${checkedBoxes.length} item(s)…`);
+  downloadBtn.textContent = t(`下载中 (${selected.length})…`, `Saving (${selected.length})…`);
+  $("#status").textContent = t(`正在准备下载 ${selected.length} 个资源…`, `Preparing ${selected.length} item(s)…`);
 
   const jobs = [];
-  for (const box of checkedBoxes) {
-    const index = Number(box.dataset.index);
-    const item = resources[index];
-    if (!item) continue;
+  for (const { item, index } of selected) {
     const converted = await convertImage(item);
     const candidates = selectedCandidates(item);
     const outFilename = filename(item, index, !converted);
@@ -338,7 +515,79 @@ async function downloadSelected() {
   downloadBtn.textContent = oldText;
 }
 
+async function downloadAsZip() {
+  const selected = getCheckedItems();
+  if (!selected.length) {
+    $("#status").textContent = t("请至少勾选一个资源", "Please select at least one item");
+    return;
+  }
+  const zipBtn = $("#downloadZip");
+  const dlBtn = $("#downloadSelected");
+  const oldText = zipBtn.textContent;
+  zipBtn.disabled = true;
+  dlBtn.disabled = true;
+
+  try {
+    const entries = [];
+    const usedNames = new Set();
+    const savedNames = [];
+
+    for (let i = 0; i < selected.length; i++) {
+      const { item, index } = selected[i];
+      $("#status").textContent = t(`正在打包 (${i + 1}/${selected.length})…`, `Packing ZIP (${i + 1}/${selected.length})…`);
+      zipBtn.textContent = `${i + 1}/${selected.length}`;
+      const fetched = await fetchBinaryWithFallback(item);
+      if (!fetched) continue;
+      let outName = filename(item, index, !fetched.converted);
+      while (usedNames.has(outName)) {
+        outName = outName.replace(/(\.[^.]+)$/, `_${i + 1}$1`);
+      }
+      usedNames.add(outName);
+      savedNames.push(outName);
+      entries.push({ name: outName, data: fetched.bytes });
+    }
+
+    if (!entries.length) {
+      $("#status").textContent = t("未能拉取到可打包的媒体文件", "Failed to fetch media for ZIP");
+      return;
+    }
+
+    const mdContent = buildNoteMarkdown(savedNames);
+    entries.unshift({ name: "note.md", data: new TextEncoder().encode(mdContent) });
+
+    const zipBlob = window.BoboMiniZip.buildZip(entries);
+    const zipUrl = URL.createObjectURL(zipBlob);
+    const baseTitle = sanitizeName(currentNote?.title || settings.filenamePrefix, "rednote_post");
+    const folder = String(settings.downloadFolder || "波波小红书下载").replace(/^[/\\]+|[/\\]+$/g, "").replace(/[\\:*?"<>|]/g, "_");
+    const zipFilename = `${folder}/${baseTitle}.zip`;
+
+    await chrome.downloads.download({
+      url: zipUrl,
+      filename: zipFilename,
+      conflictAction: "uniquify",
+      saveAs: false
+    });
+    setTimeout(() => URL.revokeObjectURL(zipUrl), 30000);
+
+    await reportLog("info", `单篇 ZIP 打包完成: ${zipFilename}`, { files: entries.length, sizeBytes: zipBlob.size });
+    $("#status").textContent = t(`ZIP 打包完成（含 note.md + ${savedNames.length} 个媒体）`, `ZIP saved (note.md + ${savedNames.length} files)`);
+  } catch (err) {
+    await reportLog("error", `ZIP 打包失败: ${err.message}`);
+    $("#status").textContent = t("打包失败: ", "ZIP failed: ") + err.message;
+  } finally {
+    zipBtn.disabled = false;
+    dlBtn.disabled = false;
+    zipBtn.textContent = oldText;
+  }
+}
+
 $("#downloadSelected").addEventListener("click", downloadSelected);
+$("#downloadZip")?.addEventListener("click", downloadAsZip);
+$("#quickFormat")?.addEventListener("change", async (event) => {
+  settings.imageFormat = event.target.value || "jpg";
+  await chrome.storage.local.set({ imageFormat: settings.imageFormat });
+  $("#status").textContent = t(`已切换保存格式：${settings.imageFormat.toUpperCase()}`, `Image format: ${settings.imageFormat.toUpperCase()}`);
+});
 
 async function getDiagnosticData() {
   const allData = await chrome.storage.local.get(null);
@@ -347,7 +596,7 @@ async function getDiagnosticData() {
     downloadFolder: allData.downloadFolder || "波波小红书下载",
     filenamePrefix: allData.filenamePrefix || "xiaohongshu",
     filenameTemplate: allData.filenameTemplate || "{prefix}_{index}",
-    imageFormat: allData.imageFormat || "original",
+    imageFormat: allData.imageFormat || "jpg",
     videoQuality: allData.videoQuality || "original",
     includeLivePhoto: allData.includeLivePhoto !== undefined ? !!allData.includeLivePhoto : true,
     allowDuplicates: allData.allowDuplicates !== undefined ? !!allData.allowDuplicates : true,
@@ -409,6 +658,7 @@ if (recommendBar) {
   });
 }
 $("#selectAll").addEventListener("change", (event) => document.querySelectorAll("[data-index]").forEach((box) => { box.checked = event.target.checked; }));
+$("#selectAllComments")?.addEventListener("change", (event) => document.querySelectorAll("[data-comment-index]").forEach((box) => { box.checked = event.target.checked; }));
 $("#reviewLater").addEventListener("click", () => { $("#reviewToast").hidden = true; });
 $("#reviewNow").addEventListener("click", async () => {
   await chrome.runtime.sendMessage({ type: "BOBO_MARK_REVIEW_COMPLETED" });

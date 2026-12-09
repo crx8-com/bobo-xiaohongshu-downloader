@@ -70,7 +70,7 @@ const defaults = {
   downloadFolder: "波波小红书下载",
   filenamePrefix: "xiaohongshu",
   filenameTemplate: "{prefix}_{index}",
-  imageFormat: "original",
+  imageFormat: "jpg",
   videoQuality: "original",
   includeLivePhoto: true,
   allowDuplicates: true,

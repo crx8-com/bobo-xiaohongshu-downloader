@@ -164,7 +164,7 @@
       const cfg = await chrome.storage.local.get({
         filenamePrefix: "xiaohongshu",
         filenameTemplate: "{prefix}_{index}",
-        imageFormat: "original",
+        imageFormat: "jpg",
         videoQuality: "original",
         includeLivePhoto: true,
         allowDuplicates: true,
@@ -352,6 +352,7 @@
             duration: item.duration || 0,
             quality: item.quality || "",
             isLivePhoto: !!item.isLivePhoto,
+            isVideoCover: !!item.isVideoCover,
             title: noteData.title || document.title || "小红书资源",
             author: noteData.author || "",
           });
@@ -428,12 +429,65 @@
 
   createQuickButton();
 
+  function collectCommentImages(mainItems) {
+    const mainKeys = new Set((mainItems || []).map((it) => mediaKey(it.url, "image")));
+    const selectors = [
+      ".comments-container",
+      ".comment-item",
+      ".comments-el",
+      "[class*='comment-picture']",
+      "[class*='commentPicture']",
+      "[class*='comment-img']",
+      "[class*='commentImg']"
+    ];
+    const seen = new Map();
+    const roots = [];
+    for (const sel of selectors) {
+      document.querySelectorAll(sel).forEach((el) => {
+        if (!roots.some((r) => r.contains(el))) roots.push(el);
+      });
+    }
+    const isAvatarLike = (img, src) => {
+      const cls = `${img.className || ""} ${img.parentElement?.className || ""}`.toLowerCase();
+      if (/avatar|head|emoji|icon|badge|sticker-icon/.test(cls)) return true;
+      if (/avatar|emoji|fe-platform/i.test(src)) return true;
+      const rect = img.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0 && rect.width <= 54 && rect.height <= 54) return true;
+      return false;
+    };
+    for (const root of roots) {
+      root.querySelectorAll("img").forEach((img) => {
+        const src = img.currentSrc || img.src || img.getAttribute("data-src") || "";
+        if (!src || !isMediaUrl(src) || isAvatarLike(img, src)) return;
+        const candidates = cleanImageCandidate(src).map((u) => u.replace(/^http:\/\//i, "https://"));
+        const primary = candidates[0];
+        if (!primary) return;
+        const key = mediaKey(primary, "image");
+        if (mainKeys.has(key) || seen.has(key)) return;
+        seen.set(key, {
+          url: primary,
+          previewUrl: src.replace(/^http:\/\//i, "https://"),
+          candidates,
+          type: "image",
+          width: img.naturalWidth || 0,
+          height: img.naturalHeight || 0,
+          quality: "评论区图片",
+          isCommentImage: true,
+          title: noteData?.title || document.title || "小红书评论图",
+          author: noteData?.author || ""
+        });
+      });
+    }
+    return [...seen.values()];
+  }
+
   chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     if (message?.type === "BOBO_COLLECT") {
       window.dispatchEvent(new CustomEvent("BOBO_REQUEST_NOTE_DATA"));
       const items = collect();
-      reportLog("info", `响应采集请求，返回 ${items.length} 个资源`, { noteId: noteData?.noteId });
-      sendResponse({ resources: items, note: noteData });
+      const commentImages = collectCommentImages(items);
+      reportLog("info", `响应采集请求，返回 ${items.length} 个主资源、${commentImages.length} 张评论图`, { noteId: noteData?.noteId });
+      sendResponse({ resources: items, commentImages, note: noteData });
     }
     if (message?.type === "BOBO_GET_NOTE_DATA") {
       sendResponse({ note: noteData });
