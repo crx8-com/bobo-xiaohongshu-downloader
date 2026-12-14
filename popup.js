@@ -32,9 +32,15 @@ function applyPopupI18n() {
   setText("#downloadAvatar", "Avatar (JPG)");
   setText("#commentHint", "Unchecked by default");
   setText("#selectAllCommentsText", "Select all comment photos");
-  setText(".recommend-title", "BoBo XHS Growth");
-  setText(".recommend-desc", "Auto engagement & lead gen");
-  setText(".recommend-badge", "Get ↗");
+  setText("#recommendHeading", "More from BoBo");
+  setAttr("#dismissRecommend", "title", "Hide for 7 days");
+  setAttr("#dismissRecommend", "aria-label", "Hide recommendations");
+  setText("#recXhsTitle", "BoBo XHS Growth Assistant");
+  setText("#recXhsDesc", "Auto engagement & lead gen for RedNote");
+  setText("#recXhsBadge", "Get ↗");
+  setText("#recEasyTitle", "EasyPost Cross-Poster");
+  setText("#recEasyDesc", "1-click publish to RedNote, Douyin & more");
+  setText("#recEasyBadge", "Try ↗");
   setText(".review-toast-title", "🎉 Saved multiple posts with BoBo!");
   const isEdge = /\bEdg\//.test(navigator.userAgent);
   setText(".review-toast-copy", isEdge ? "Finding it useful? Leave a quick review on Edge Add-ons — thank you!" : "Finding it useful? Leave a quick review on the Chrome Web Store — thank you!");
@@ -643,18 +649,22 @@ $("#copyDiagnostics")?.addEventListener("click", async () => {
 
 $("#refresh").addEventListener("click", scan);
 $("#openSettings").addEventListener("click", () => chrome.runtime.openOptionsPage());
-const recommendBar = $("#openRecommend");
-if (recommendBar) {
-  const openStore = () => {
-    const isEdge = /\bEdg\//.test(navigator.userAgent);
-    chrome.tabs.create({ url: isEdge ? STORE_URLS.edge : STORE_URLS.chrome });
-  };
-  recommendBar.addEventListener("click", openStore);
-  recommendBar.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      openStore();
+const recommendCard = $("#recommendCard");
+const dismissRecommendBtn = $("#dismissRecommend");
+if (recommendCard) {
+  const RECOMMEND_DISMISS_KEY = "boboXhsRecommendDismissedUntil";
+  const RECOMMEND_DISMISS_MS = 7 * 24 * 60 * 60 * 1000;
+  chrome.storage.local.get({ [RECOMMEND_DISMISS_KEY]: 0 }).then((res) => {
+    const until = Number(res?.[RECOMMEND_DISMISS_KEY] || 0);
+    if (until && Date.now() < until) {
+      recommendCard.hidden = true;
     }
+  }).catch(() => {});
+  dismissRecommendBtn?.addEventListener("click", async () => {
+    recommendCard.hidden = true;
+    try {
+      await chrome.storage.local.set({ [RECOMMEND_DISMISS_KEY]: Date.now() + RECOMMEND_DISMISS_MS });
+    } catch {}
   });
 }
 $("#selectAll").addEventListener("change", (event) => document.querySelectorAll("[data-index]").forEach((box) => { box.checked = event.target.checked; }));

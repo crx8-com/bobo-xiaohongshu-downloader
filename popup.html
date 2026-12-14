@@ -53,13 +53,30 @@
     </div>
     <div id="commentGrid" class="comment-grid"></div>
   </details>
-  <footer id="openRecommend" class="recommend-bar" role="button" tabindex="0" title="了解波波小红书获客助手">
-    <img src="icons/huoke-icon128.png" alt="小红书获客助手">
-    <span class="recommend-title">小红书获客助手</span>
-    <span class="recommend-divider">·</span>
-    <span class="recommend-desc">自动养号、评论互动与获客</span>
-    <span class="recommend-badge">获取 ↗</span>
-  </footer>
+  <section id="recommendCard" class="recommend-card" aria-label="场景化效率推荐">
+    <div class="recommend-header">
+      <span id="recommendHeading" class="recommend-heading">波波效率推荐</span>
+      <button id="dismissRecommend" class="recommend-close" type="button" title="7 天内不再提示" aria-label="关闭推荐">×</button>
+    </div>
+    <div class="recommend-list">
+      <a class="recommend-item" href="https://tihub.com/xhs" target="_blank" rel="noopener noreferrer">
+        <img src="icons/huoke-icon128.png" alt="波波小红书获客助手">
+        <div class="recommend-meta">
+          <span id="recXhsTitle" class="recommend-title">波波小红书获客助手</span>
+          <span id="recXhsDesc" class="recommend-desc">自动养号、评论互动与精准获客</span>
+        </div>
+        <span id="recXhsBadge" class="recommend-badge">获取 ↗</span>
+      </a>
+      <a class="recommend-item" href="https://tihub.com/easypost" target="_blank" rel="noopener noreferrer">
+        <span class="recommend-icon-badge" aria-hidden="true">⚡</span>
+        <div class="recommend-meta">
+          <span id="recEasyTitle" class="recommend-title">EasyPost 多平台一键发布</span>
+          <span id="recEasyDesc" class="recommend-desc">图文笔记一键同步小红书、抖音等多平台</span>
+        </div>
+        <span id="recEasyBadge" class="recommend-badge">体验 ↗</span>
+      </a>
+    </div>
+  </section>
   <aside id="reviewToast" class="review-toast" hidden>
     <div class="review-toast-title">🎉 波波下载助手已经帮你保存了多次素材</div>
     <div class="review-toast-copy">如果觉得好用，欢迎在 Chrome 商店留下真实评价，感谢支持！</div>
