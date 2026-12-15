@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "波波小紅書下載助手－高清圖片、影片、LivePhoto 與批量歸檔",
+    "description": "擴充功能顯示名稱"
+  },
+  "extDesc": {
+    "message": "在目前開啟的小紅書筆記中下載可取得的高畫質圖片、影片與 LivePhoto，支援批量選取、標題作者命名及本機歸檔。",
+    "description": "擴充功能描述"
+  }
+}

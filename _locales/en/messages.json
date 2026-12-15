@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "BoBo Xiaohongshu Downloader - HD Images, Videos & Live Photos",
+    "description": "Extension display name"
+  },
+  "extDesc": {
+    "message": "Download available high-quality images, videos, and Live Photos from the current Xiaohongshu note with batch selection, metadata export, and local archiving.",
+    "description": "Extension description"
+  }
+}

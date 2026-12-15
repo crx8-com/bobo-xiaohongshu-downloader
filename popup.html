@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>波波小红书下载</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <img src="icons/icon48.png" alt="波波小红书下载">
+      <div>
+      <h1>波波小红书下载</h1>
+      <p id="status">正在扫描当前页面…</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="copyDiagnostics" class="icon-button" title="复制诊断日志" aria-label="复制诊断日志">📋</button>
+      <button id="openSettings" class="icon-button" title="设置" aria-label="设置">⚙</button>
+    </div>
+  </header>
+  <div class="toolbar">
+    <label><input id="selectAll" type="checkbox"> 全选</label>
+    <span id="count">0 个资源</span>
+    <button id="refresh" class="quiet-button">刷新资源</button>
+    <button id="downloadSelected" class="primary">下载选中</button>
+  </div>
+  <section class="note-tools" aria-label="笔记内容工具">
+    <button data-note-action="title">复制标题</button>
+    <button data-note-action="description">复制正文</button>
+    <button data-note-action="tags">复制标签</button>
+    <button data-note-action="txt">导出 TXT</button>
+    <button data-note-action="json">导出 JSON</button>
+  </section>
+  <main id="grid"></main>
+  <footer id="openRecommend" class="recommend-bar" role="button" tabindex="0" title="了解波波小红书获客助手">
+    <img src="icons/huoke-icon128.png" alt="小红书获客助手">
+    <span class="recommend-title">小红书获客助手</span>
+    <span class="recommend-divider">·</span>
+    <span class="recommend-desc">自动养号、评论互动与获客</span>
+    <span class="recommend-badge">获取 ↗</span>
+  </footer>
+  <aside id="reviewToast" class="review-toast" hidden>
+    <div class="review-toast-title">🎉 波波下载助手已经帮你保存了多次素材</div>
+    <div class="review-toast-copy">如果觉得好用，欢迎在 Chrome 商店留下真实评价，感谢支持！</div>
+    <div class="review-toast-actions">
+      <button id="reviewLater">稍后再说</button>
+      <button id="reviewNow" class="primary">去评价</button>
+    </div>
+  </aside>
+  <script src="popup.js"></script>
+</body>
+</html>
